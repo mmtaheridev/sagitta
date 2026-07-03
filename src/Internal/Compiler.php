@@ -41,6 +41,9 @@ final class Compiler
     private const string DEFAULT_CONSTRAINT = '[^/]+';
 
     /**
+     * Wraps the plain-array table in Node objects here, once, so the matcher's hot path only
+     * ever reads readonly property access instead of re-deriving Node instances per request.
+     *
      * @param list<array{0: list<string>, 1: string, 2: mixed}> $routes
      * @return array<string, Node>
      */
@@ -54,6 +57,11 @@ final class Compiler
     }
 
     /**
+     * Kept as a separate pass, producing pure arrays only, so a live router and a router built
+     * from a written-to-disk cache file go through byte-identical table construction: this
+     * method is the single source of truth both for compile() (wraps the result in Node objects
+     * for an in-memory router) and for the cache-file writer (var_export()s the result directly).
+     *
      * @param list<array{0: list<string>, 1: string, 2: mixed}> $routes
      * @return array<string, array{0:array,1:array,2:array}>
      */
@@ -105,22 +113,8 @@ final class Compiler
         if ($isWildcard) {
             $wildcardName = $wc[1];
             $subject = substr($pattern, 0, strlen($pattern) - strlen($wc[0]));
-
-            // A "*}" occurring anywhere other than the stripped trailing
-            // catch-all is a misplaced or duplicated catch-all marker.
-            if (str_contains($subject, '*}')) {
-                throw new InvalidArgumentException(
-                    "Catch-all placeholder must be the final segment of pattern \"{$pattern}\".",
-                );
-            }
         } else {
             $subject = $pattern;
-
-            if (str_contains($pattern, '*}')) {
-                throw new InvalidArgumentException(
-                    "Catch-all placeholder is only allowed as the final segment of pattern \"{$pattern}\".",
-                );
-            }
         }
 
         $parts = self::parsePlaceholders($subject, $pattern);
@@ -145,6 +139,12 @@ final class Compiler
         if ($isWildcard) {
             $fragment .= '/(.+)';
             $skeleton .= "/\0";
+
+            if (in_array($wildcardName, $varNames, true)) {
+                throw new InvalidArgumentException(
+                    "Duplicate placeholder name \"{$wildcardName}\" in pattern \"{$pattern}\".",
+                );
+            }
             $varNames[] = $wildcardName;
         }
 
@@ -202,11 +202,45 @@ final class Compiler
         }
     }
 
+    /**
+     * Validates a placeholder constraint at registration time, once, so the hot path never
+     * re-checks it.
+     *
+     * A constraint must match content within a single path segment; this method cannot prove
+     * that statically. The probes below only test the literal strings "/" and "x/x" — a cheap,
+     * best-effort partial guard, not a complete check. Any constraint whose accepted values can
+     * span an embedded "/" slips past these probes and still compiles cleanly, even without a
+     * literal "/" in the regex itself (e.g. ".{8}", since "." matches "/"). Such a route becomes
+     * permanently unreachable: the compiler buckets by the pattern skeleton's segment count while
+     * the matcher buckets by the real request path's segment count, and for a slash-spanning
+     * value those two counts can never agree, so the route silently 404s forever. A complete
+     * static check isn't possible without rejecting large classes of ordinary, safe constraints,
+     * so this is intentionally left as a documented invariant rather than "fixed" with a stronger
+     * heuristic.
+     *
+     * Constraints are also not screened for catastrophic-backtracking (ReDoS) shapes. A
+     * pathological constraint (nested unbounded quantifiers, for example) compiles cleanly, and
+     * an adversarial request path can then drive matching into PCRE's backtrack limit; the
+     * resulting error return is indistinguishable on the hot path from an ordinary non-match, so
+     * the request is silently swallowed as a miss rather than surfaced as an error. This is the
+     * same exposure every other regex-based router carries (there is no compile-time way to
+     * distinguish a safe constraint from a pathological one in general), and the burn is bounded
+     * by PHP's backtrack limit — on the order of one to two milliseconds per request at the
+     * default setting, not an unbounded hang. A heuristic screen for "risky" regex shapes both
+     * misses real offenders and rejects safe patterns, so none is applied here.
+     */
     private static function validateConstraint(string $name, string $constraint, string $pattern): void
     {
         if (str_contains($constraint, '(') && preg_match(self::CAPTURING_GROUP_REGEX, $constraint) === 1) {
             throw new InvalidArgumentException(
                 "Constraint for \"{$name}\" in pattern \"{$pattern}\" must not contain capturing groups.",
+            );
+        }
+
+        if (str_contains($constraint, '~')) {
+            throw new InvalidArgumentException(
+                "Constraint for \"{$name}\" in pattern \"{$pattern}\" must not contain a literal \"~\" "
+                . 'character (used as the regex delimiter).',
             );
         }
 
@@ -307,7 +341,7 @@ final class Compiler
                 $records[] = [$handler, $varNames];
             }
 
-            $chunks[] = ['~^(?|' . implode('|', $alternatives) . ')$~', $records];
+            $chunks[] = ['~^(?|' . implode('|', $alternatives) . ')$~D', $records];
         }
 
         return $chunks;

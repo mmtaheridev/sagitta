@@ -65,6 +65,10 @@ final class Router
     /** Scans a class's methods for #[RouteAttribute] and registers them; registration-time only. */
     public function attach(string $class): void
     {
+        if ($this->loadedFromFile) {
+            throw new LogicException('Cannot add routes to a router loaded from a compiled file.');
+        }
+
         $ref = new ReflectionClass($class);
         foreach ($ref->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
             foreach ($method->getAttributes(RouteAttribute::class) as $attr) {
@@ -76,6 +80,12 @@ final class Router
 
     /**
      * Matches a method and URI against the compiled route table.
+     *
+     * Deliberate non-behavior: the URI is not passed through rawurldecode() (decoding policy is
+     * the caller's choice), no trailing-slash normalization is applied ("/users" and "/users/"
+     * are distinct routes), and $method is not uppercased here (only at add() time) — a
+     * lowercase method simply won't match, since $_SERVER['REQUEST_METHOD'] is already uppercase
+     * per the CGI spec.
      *
      * @return array{0:int}|array{0:int,1:mixed,2:array<string,string>}|array{0:int,1:list<string>}
      */

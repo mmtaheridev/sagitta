@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sagitta\Router;
 use Sagitta\Tests\Fixtures\AttributeController;
+use Sagitta\Tests\Fixtures\PlainController;
 
 /** Builds a router covering static, dynamic, constrained, catch-all and multi-method routes. */
 function buildSampleRouter(): Router
@@ -200,11 +201,19 @@ test('method not allowed lists every allowed method in registration order', func
     expect($router->dispatch('DELETE', '/x'))->toBe([Router::METHOD_NOT_ALLOWED, ['GET', 'POST']]);
 });
 
-// Row 21: 405 across the dynamic tier.
-test('method not allowed across the dynamic tier', function (): void {
+// Multi-method 405 in the dynamic tier (both GET and POST registered on /u/{id}, DELETE is refused).
+test('method not allowed across the dynamic tier with multiple allowed methods', function (): void {
     $router = buildSampleRouter();
 
     expect($router->dispatch('DELETE', '/u/1'))->toBe([Router::METHOD_NOT_ALLOWED, ['GET', 'POST']]);
+});
+
+// Row 21: 405 across the dynamic tier with exactly one method registered.
+test('method not allowed across the dynamic tier with a single allowed method', function (): void {
+    $router = new Router();
+    $router->add('POST', '/u/{id}', 'u.post');
+
+    expect($router->dispatch('GET', '/u/1'))->toBe([Router::METHOD_NOT_ALLOWED, ['POST']]);
 });
 
 // Row 22: a shape that matches no bucket is a plain 404.
@@ -257,6 +266,15 @@ test('duplicate placeholder name throws at compile time', function (): void {
     expect(fn () => $router->dispatch('GET', '/x/1/2'))->toThrow(InvalidArgumentException::class);
 });
 
+// A catch-all placeholder sharing its name with a preceding placeholder throws at compile time,
+// instead of silently overwriting the earlier capture.
+test('wildcard name colliding with a preceding placeholder throws at compile time', function (): void {
+    $router = new Router();
+    $router->add('GET', '/x/{id}/{id*}', 'handler');
+
+    expect(fn () => $router->dispatch('GET', '/x/5/a/b/c'))->toThrow(InvalidArgumentException::class);
+});
+
 // Row 28: a capturing group inside a constraint throws at compile time.
 test('capturing group in constraint throws at compile time', function (): void {
     $router = new Router();
@@ -279,6 +297,25 @@ test('catch-all not in final position throws at compile time', function (): void
     $router->add('GET', '/x/{p*}/y', 'handler');
 
     expect(fn () => $router->dispatch('GET', '/x/1/y'))->toThrow(InvalidArgumentException::class);
+});
+
+// A constraint ending in a literal "*" quantifier immediately before its closing brace is
+// ordinary, valid PCRE and must be accepted — not confused with a misplaced catch-all.
+test('constraint ending in a star quantifier is accepted', function (): void {
+    $router = new Router();
+    $router->add('GET', '/x/{id:[0-9]*}', 'handler');
+
+    expect($router->dispatch('GET', '/x/42'))->toBe([Router::FOUND, 'handler', ['id' => '42']]);
+});
+
+// A constraint containing a literal "~" collides with the regex delimiter and throws a message
+// naming the actual cause, rather than a generic "not a valid regular expression" error.
+test('constraint containing a literal tilde throws a delimiter-specific message', function (): void {
+    $router = new Router();
+    $router->add('GET', '/x/{tag:a~b}', 'handler');
+
+    expect(fn () => $router->dispatch('GET', '/x/ab'))
+        ->toThrow(InvalidArgumentException::class, 'must not contain a literal "~"');
 });
 
 // Row 31: stray braces outside a valid placeholder throw at compile time.
@@ -402,6 +439,19 @@ test('attach on a cache-loaded router throws', function (): void {
     $cached = Router::fromCompiledFile($path);
 
     expect(fn () => $cached->attach(AttributeController::class))->toThrow(LogicException::class);
+
+    unlink($path);
+});
+
+// attach() on a cache-loaded router must throw even when the scanned class has zero attributed
+// public methods, so the reflection scan never runs to a silent no-op.
+test('attach on a cache-loaded router throws even with no attributed methods', function (): void {
+    $router = buildSampleRouter();
+    $path = tempnam(sys_get_temp_dir(), 'sagitta_cache_') . '.php';
+    $router->compileToFile($path);
+    $cached = Router::fromCompiledFile($path);
+
+    expect(fn () => $cached->attach(PlainController::class))->toThrow(LogicException::class);
 
     unlink($path);
 });
