@@ -1,3 +1,4 @@
+/art            export-ignore
 /.github        export-ignore
 /benchmark      export-ignore
 /tests          export-ignore
