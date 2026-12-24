@@ -1,14 +1,25 @@
 {
     "name": "sagitta/router",
-    "description": "Zero-dependency HTTP router for PHP 8.5+",
+    "description": "A fast HTTP router for PHP that compiles your routes to plain PHP code",
     "type": "library",
     "license": "MIT",
+    "keywords": [
+        "router",
+        "routing",
+        "http",
+        "dispatcher",
+        "fast"
+    ],
+    "authors": [
+        {
+            "name": "Mohammadmahdi Taheri"
+        }
+    ],
     "require": {
-        "php": ">=8.5"
+        "php": ">=8.5",
+        "ext-ctype": "*"
     },
     "require-dev": {
-        "nikic/fast-route": "^1.3",
-        "pecee/simple-router": "^5.4",
         "pestphp/pest": "^4.7"
     },
     "autoload": {
@@ -20,6 +31,10 @@
         "psr-4": {
             "Sagitta\\Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "test": "pest",
+        "bench": "php benchmark/run.php"
     },
     "config": {
         "platform": {

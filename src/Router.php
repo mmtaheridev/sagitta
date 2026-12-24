@@ -4,39 +4,32 @@ declare(strict_types=1);
 
 namespace Sagitta;
 
-use Closure;
 use InvalidArgumentException;
-use LogicException;
 use ReflectionClass;
 use ReflectionMethod;
-use Sagitta\Internal\Compiler;
-use Sagitta\Internal\Matcher;
-use Sagitta\Internal\Node;
+use RuntimeException;
+use Sagitta\Internal\CodeGenerator;
 
 /**
- * Public entry point: register routes with add()/attach(), then dispatch().
+ * Public entry point: register routes with add()/attach(), then resolve
+ * requests with dispatch().
+ *
+ * Registration only records routes. The first dispatch() turns them into a
+ * generated dispatcher object, and any later add()/attach() discards it so
+ * the next dispatch() rebuilds with the new route included. For production,
+ * compileToFile() writes that generated code to disk so a worker can load it
+ * with fromCompiledFile() and skip parsing entirely.
  */
-final class Router
+final class Router implements Dispatcher
 {
-    public const int NOT_FOUND = 0;
-    public const int FOUND = 1;
-    public const int METHOD_NOT_ALLOWED = 2;
-
     /** @var list<array{0: list<string>, 1: string, 2: mixed}> raw registrations: [methods, pattern, handler] */
     private array $routes = [];
 
-    private ?Matcher $matcher = null;
-
-    /** True once loaded from a compiled cache file; further registration is rejected. */
-    private bool $loadedFromFile = false;
+    private ?Dispatcher $dispatcher = null;
 
     /** Appends a route registration; parsing/validation is deferred to compile time. */
     public function add(string|array $methods, string $pattern, mixed $handler): void
     {
-        if ($this->loadedFromFile) {
-            throw new LogicException('Cannot add routes to a router loaded from a compiled file.');
-        }
-
         $methodList = is_array($methods) ? $methods : [$methods];
         if ($methodList === []) {
             throw new InvalidArgumentException('At least one HTTP method must be provided.');
@@ -59,16 +52,12 @@ final class Router
         }
 
         $this->routes[] = [$normalized, $pattern, $handler];
-        $this->matcher = null;
+        $this->dispatcher = null;
     }
 
     /** Scans a class's methods for #[RouteAttribute] and registers them; registration-time only. */
     public function attach(string $class): void
     {
-        if ($this->loadedFromFile) {
-            throw new LogicException('Cannot add routes to a router loaded from a compiled file.');
-        }
-
         $ref = new ReflectionClass($class);
         foreach ($ref->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
             foreach ($method->getAttributes(RouteAttribute::class) as $attr) {
@@ -79,79 +68,62 @@ final class Router
     }
 
     /**
-     * Matches a method and URI against the compiled route table.
+     * Matches a method and path against the registered routes.
      *
-     * Deliberate non-behavior: the URI is not passed through rawurldecode() (decoding policy is
-     * the caller's choice), no trailing-slash normalization is applied ("/users" and "/users/"
-     * are distinct routes), and $method is not uppercased here (only at add() time) — a
-     * lowercase method simply won't match, since $_SERVER['REQUEST_METHOD'] is already uppercase
-     * per the CGI spec.
+     * The path must not carry a query string. It is used as given: no decoding, no
+     * trailing-slash normalization ("/users" and "/users/" are distinct), and the method
+     * is not uppercased (only at add() time). A path that is empty or does not start
+     * with "/" never matches.
      *
      * @return array{0:int}|array{0:int,1:mixed,2:array<string,string>}|array{0:int,1:list<string>}
      */
-    public function dispatch(string $method, string $uri): array
+    public function dispatch(string $method, string $path): array
     {
-        $this->matcher ??= new Matcher(Compiler::compile($this->routes));
-
-        $pos = strpos($uri, '?');
-        if ($pos !== false) {
-            $uri = substr($uri, 0, $pos);
-        }
-        if ($uri === '') {
-            $uri = '/';
-        } elseif ($uri[0] !== '/') {
-            $uri = '/' . $uri;
-        }
-
-        return $this->matcher->match($method, $uri);
+        return ($this->dispatcher ??= CodeGenerator::compile($this->routes))->dispatch($method, $path);
     }
 
-    /** Compiles and writes the table as a pure-array PHP file for opcache-backed reuse across FPM requests. */
+    /** Returns the generated dispatcher so a long-lived caller can skip this wrapper's extra call. */
+    public function compile(): Dispatcher
+    {
+        return $this->dispatcher ??= CodeGenerator::compile($this->routes);
+    }
+
+    /** Writes the routing table as a PHP file for opcache-backed reuse across requests. */
     public function compileToFile(string $path): void
     {
-        $arrays = Compiler::compileToArrays($this->routes);
+        $source = CodeGenerator::source($this->routes);
 
-        foreach ($arrays as [$static, $dynamic, $wildcard]) {
-            self::assertCacheableHandlers($static);
-            self::assertCacheableHandlers($dynamic);
-            self::assertCacheableHandlers($wildcard);
+        // Write beside the target and rename so a concurrent reader never sees a half-written file.
+        $directory = dirname($path);
+        if (!is_dir($directory) || !is_writable($directory)) {
+            throw new RuntimeException("Cannot write compiled routes to \"{$path}\".");
         }
 
-        file_put_contents($path, "<?php\n\nreturn " . var_export($arrays, true) . ";\n", LOCK_EX);
+        $temporary = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        if (@file_put_contents($temporary, $source) === false) {
+            throw new RuntimeException("Cannot write compiled routes to \"{$path}\".");
+        }
+        if (!@rename($temporary, $path)) {
+            @unlink($temporary);
+            throw new RuntimeException("Cannot write compiled routes to \"{$path}\".");
+        }
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($path, true);
+        }
     }
 
-    /** Loads a table previously written by compileToFile(); bypasses add()/compile entirely. */
-    public static function fromCompiledFile(string $path): self
+    /** Loads the dispatcher a previous compileToFile() wrote; nothing is parsed or compiled. */
+    public static function fromCompiledFile(string $path): Dispatcher
     {
-        $arrays = require $path;
-
-        $nodes = [];
-        foreach ($arrays as $method => $data) {
-            $nodes[$method] = Node::fromArray($data);
+        if (!is_file($path)) {
+            throw new RuntimeException("Compiled routes file \"{$path}\" does not exist.");
         }
 
-        $router = new self();
-        $router->matcher = new Matcher($nodes);
-        $router->loadedFromFile = true;
-
-        return $router;
-    }
-
-    /** Recursively rejects Closure/object handlers, which var_export() cannot round-trip into a cache file. */
-    private static function assertCacheableHandlers(mixed $value): void
-    {
-        if ($value instanceof Closure) {
-            throw new LogicException('Closure handlers cannot be cached to file.');
+        $dispatcher = require $path;
+        if (!$dispatcher instanceof Dispatcher) {
+            throw new RuntimeException("File \"{$path}\" is not a compiled routes file.");
         }
 
-        if (is_object($value)) {
-            throw new LogicException('Object handlers cannot be cached to file.');
-        }
-
-        if (is_array($value)) {
-            foreach ($value as $item) {
-                self::assertCacheableHandlers($item);
-            }
-        }
+        return $dispatcher;
     }
 }
