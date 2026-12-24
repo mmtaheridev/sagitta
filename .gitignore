@@ -4,3 +4,4 @@ composer.phar
 .phpunit.cache/
 .idea/
 .vscode
+/benchmark/vendor/

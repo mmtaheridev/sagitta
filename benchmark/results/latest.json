@@ -1,0 +1,737 @@
+{
+    "meta": {
+        "date": "2026-12-24T20:23:23+00:00",
+        "php": "8.5.13",
+        "routes": 235,
+        "repeats": 5,
+        "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+        "pinned_to_cpu": "2",
+        "batch": "100 timed batches of up to 200 calls"
+    },
+    "labels": {
+        "sagitta-compiled": "Sagitta (compiled file)",
+        "sagitta-memory": "Sagitta (in memory)",
+        "fastroute": "FastRoute (GroupCount)",
+        "fastroute-mark": "FastRoute (MarkBased)",
+        "symfony": "Symfony (compiled matcher)",
+        "altorouter": "AltoRouter",
+        "aura": "Aura.Router",
+        "klein": "Klein",
+        "bramus": "bramus\/router",
+        "pecee": "pecee\/simple-router"
+    },
+    "results": {
+        "opcache off": {
+            "sagitta-compiled": {
+                "ns": {
+                    "static, first route": 82.355,
+                    "static, last route": 81.1,
+                    "dynamic, first route": 393.935,
+                    "dynamic, own first segment": 293.395,
+                    "dynamic, middle": 403.5,
+                    "dynamic, three params": 554.38,
+                    "dynamic, last route": 400.995,
+                    "catch-all": 450.485,
+                    "404": 869.36,
+                    "405": 578.175
+                },
+                "mixed": {
+                    "24 routes": 394.34722222222223,
+                    "235 routes": 325.1007092198582,
+                    "1000 routes": 504.06233333333336
+                },
+                "setup": {
+                    "build_ms": 4.478274,
+                    "load_ms": 1.383599
+                }
+            },
+            "sagitta-memory": {
+                "ns": {
+                    "static, first route": 77.64,
+                    "static, last route": 75.895,
+                    "dynamic, first route": 397.385,
+                    "dynamic, own first segment": 303.26,
+                    "dynamic, middle": 415.775,
+                    "dynamic, three params": 572.665,
+                    "dynamic, last route": 413.87,
+                    "catch-all": 453.595,
+                    "404": 827.785,
+                    "405": 556.385
+                },
+                "mixed": {
+                    "24 routes": 387.80555555555554,
+                    "235 routes": 327.6723404255319,
+                    "1000 routes": 513.0356666666667
+                },
+                "setup": {
+                    "build_ms": 3.692776,
+                    "load_ms": null
+                }
+            },
+            "fastroute": {
+                "ns": {
+                    "static, first route": 134.9,
+                    "static, last route": 135.9,
+                    "dynamic, first route": 558.235,
+                    "dynamic, own first segment": 556.735,
+                    "dynamic, middle": 907.335,
+                    "dynamic, three params": 952.02,
+                    "dynamic, last route": 1277.07,
+                    "catch-all": 1261.345,
+                    "404": 3128.81,
+                    "405": 2897.23
+                },
+                "mixed": {
+                    "24 routes": 565.7777777777778,
+                    "235 routes": 667.3943262411348,
+                    "1000 routes": 3293.7283333333335
+                },
+                "setup": {
+                    "build_ms": 0.81358,
+                    "load_ms": 0.227683
+                }
+            },
+            "fastroute-mark": {
+                "ns": {
+                    "static, first route": 136.405,
+                    "static, last route": 136.605,
+                    "dynamic, first route": 653.46,
+                    "dynamic, own first segment": 653.165,
+                    "dynamic, middle": 694.24,
+                    "dynamic, three params": 979.27,
+                    "dynamic, last route": 941.85,
+                    "catch-all": 947.56,
+                    "404": 1943.51,
+                    "405": 1787.265
+                },
+                "mixed": {
+                    "24 routes": 593.875,
+                    "235 routes": 598.7716312056738,
+                    "1000 routes": 2019.6896666666667
+                },
+                "setup": {
+                    "build_ms": 0.806628,
+                    "load_ms": 0.216842
+                }
+            },
+            "symfony": {
+                "ns": {
+                    "static, first route": 770.93,
+                    "static, last route": 788.615,
+                    "dynamic, first route": 1463.77,
+                    "dynamic, own first segment": 1457.305,
+                    "dynamic, middle": 1483.15,
+                    "dynamic, three params": 1644.855,
+                    "dynamic, last route": 1497.13,
+                    "catch-all": 1521.375,
+                    "404": 1480.9,
+                    "405": 1949.67
+                },
+                "mixed": {
+                    "24 routes": 1548.5694444444443,
+                    "235 routes": 1754.8326241134753,
+                    "1000 routes": 2293.8386666666665
+                },
+                "setup": {
+                    "build_ms": 5.788807,
+                    "load_ms": 0.750624
+                }
+            },
+            "altorouter": {
+                "ns": {
+                    "static, first route": 490.96,
+                    "static, last route": 86375.81818181818,
+                    "dynamic, first route": 2103.905,
+                    "dynamic, own first segment": 4461.23,
+                    "dynamic, middle": 43342.72727272727,
+                    "dynamic, three params": 45268.80952380953,
+                    "dynamic, last route": 86179.09090909091,
+                    "catch-all": 84704.54545454546,
+                    "404": 85398.54545454546,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 8172.527777777777,
+                    "235 routes": 32737.5304964539,
+                    "1000 routes": 309294.60466666665
+                },
+                "setup": {
+                    "build_ms": 0.191796,
+                    "load_ms": null
+                }
+            },
+            "aura": {
+                "ns": {
+                    "static, first route": 6767.150375939849,
+                    "static, last route": 795378.6,
+                    "dynamic, first route": 10801.952380952382,
+                    "dynamic, own first segment": 29014.757575757576,
+                    "dynamic, middle": 392380.4,
+                    "dynamic, three params": 394871.2,
+                    "dynamic, last route": 794222.4,
+                    "catch-all": 779383,
+                    "404": 794164.4,
+                    "405": 791120.8
+                },
+                "mixed": {
+                    "24 routes": 50648.625,
+                    "235 routes": 410608.20425531914
+                },
+                "omitted": {
+                    "1000 routes": "one pass over 3000 requests took 5.5 s"
+                },
+                "setup": {
+                    "build_ms": 0.401155,
+                    "load_ms": null
+                }
+            },
+            "klein": {
+                "ns": {
+                    "static, first route": 300870.6,
+                    "static, last route": 771117.6,
+                    "dynamic, first route": 787061.2,
+                    "dynamic, own first segment": 313189.4,
+                    "dynamic, middle": 773456,
+                    "dynamic, three params": 788233.4,
+                    "dynamic, last route": 762774.2,
+                    "catch-all": 749473.4,
+                    "404": 727392.4,
+                    "405": 299816.6
+                },
+                "mixed": {
+                    "24 routes": 92712.54166666667,
+                    "235 routes": 750212.3290780142
+                },
+                "omitted": {
+                    "1000 routes": "one pass over 3000 requests took 5.4 s"
+                },
+                "setup": {
+                    "build_ms": 0.62497,
+                    "load_ms": null
+                }
+            },
+            "bramus": {
+                "ns": {
+                    "static, first route": 1536.45,
+                    "static, last route": 32879.607142857145,
+                    "dynamic, first route": 2173.985,
+                    "dynamic, own first segment": 4087.44,
+                    "dynamic, middle": 18566.596153846152,
+                    "dynamic, three params": 19520.24,
+                    "dynamic, last route": 32546.620689655174,
+                    "catch-all": 32119.645161290322,
+                    "404": 32301.333333333332,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 4822.694444444444,
+                    "235 routes": 13732.402836879433,
+                    "1000 routes": 82485.72533333334
+                },
+                "setup": {
+                    "build_ms": 0.392369,
+                    "load_ms": null
+                }
+            },
+            "pecee": {
+                "ns": {
+                    "static, first route": 2869.43,
+                    "static, last route": 382878.8,
+                    "dynamic, first route": 5943.7099236641225,
+                    "dynamic, own first segment": 11629.12987012987,
+                    "dynamic, middle": 185262,
+                    "dynamic, three params": 186708.6,
+                    "dynamic, last route": 381536.2,
+                    "catch-all": 375915.8,
+                    "404": 382710.4,
+                    "405": 381584.4
+                },
+                "mixed": {
+                    "24 routes": 31147.416666666668,
+                    "235 routes": 197303.83829787234
+                },
+                "omitted": {
+                    "1000 routes": "it answered GET \/alpha-delta with the handler of r0.2, not r78.0"
+                },
+                "setup": {
+                    "build_ms": 0.54442,
+                    "load_ms": null
+                }
+            }
+        },
+        "opcache on": {
+            "sagitta-compiled": {
+                "ns": {
+                    "static, first route": 56.455,
+                    "static, last route": 51.04,
+                    "dynamic, first route": 316.785,
+                    "dynamic, own first segment": 231.575,
+                    "dynamic, middle": 332.31,
+                    "dynamic, three params": 472.48,
+                    "dynamic, last route": 329.255,
+                    "catch-all": 375.94,
+                    "404": 616.695,
+                    "405": 319.945
+                },
+                "mixed": {
+                    "24 routes": 336.5833333333333,
+                    "235 routes": 276.36879432624113,
+                    "1000 routes": 468.2246666666667
+                },
+                "setup": {
+                    "build_ms": 5.749474,
+                    "load_ms": 0.000421
+                }
+            },
+            "sagitta-memory": {
+                "ns": {
+                    "static, first route": 67.475,
+                    "static, last route": 62.015,
+                    "dynamic, first route": 378.1,
+                    "dynamic, own first segment": 297,
+                    "dynamic, middle": 395.58,
+                    "dynamic, three params": 555.925,
+                    "dynamic, last route": 395.73,
+                    "catch-all": 446.675,
+                    "404": 819.565,
+                    "405": 528.275
+                },
+                "mixed": {
+                    "24 routes": 388.06944444444446,
+                    "235 routes": 324.5276595744681,
+                    "1000 routes": 502.1333333333333
+                },
+                "setup": {
+                    "build_ms": 3.544901,
+                    "load_ms": null
+                }
+            },
+            "fastroute": {
+                "ns": {
+                    "static, first route": 108.85,
+                    "static, last route": 102.635,
+                    "dynamic, first route": 455.09,
+                    "dynamic, own first segment": 458.9,
+                    "dynamic, middle": 689.27,
+                    "dynamic, three params": 738.215,
+                    "dynamic, last route": 946.005,
+                    "catch-all": 923.05,
+                    "404": 2247.45,
+                    "405": 2013.415
+                },
+                "mixed": {
+                    "24 routes": 471.0138888888889,
+                    "235 routes": 528.1078014184397,
+                    "1000 routes": 2369.948
+                },
+                "setup": {
+                    "build_ms": 0.773638,
+                    "load_ms": 0.002194
+                }
+            },
+            "fastroute-mark": {
+                "ns": {
+                    "static, first route": 110.755,
+                    "static, last route": 102.49,
+                    "dynamic, first route": 512.4,
+                    "dynamic, own first segment": 516.805,
+                    "dynamic, middle": 572.26,
+                    "dynamic, three params": 712.465,
+                    "dynamic, last route": 697.19,
+                    "catch-all": 706.805,
+                    "404": 1319.985,
+                    "405": 1141.205
+                },
+                "mixed": {
+                    "24 routes": 501.625,
+                    "235 routes": 476.0425531914894,
+                    "1000 routes": 1295.3233333333333
+                },
+                "setup": {
+                    "build_ms": 0.776232,
+                    "load_ms": 0.002124
+                }
+            },
+            "symfony": {
+                "ns": {
+                    "static, first route": 660.57,
+                    "static, last route": 686.97,
+                    "dynamic, first route": 1299,
+                    "dynamic, own first segment": 1286.275,
+                    "dynamic, middle": 1328.105,
+                    "dynamic, three params": 1453.935,
+                    "dynamic, last route": 1348.99,
+                    "catch-all": 1365.17,
+                    "404": 1423.63,
+                    "405": 1840.615
+                },
+                "mixed": {
+                    "24 routes": 1371.7083333333333,
+                    "235 routes": 1524.4609929078015,
+                    "1000 routes": 2056.264
+                },
+                "setup": {
+                    "build_ms": 5.516175,
+                    "load_ms": 0.001052
+                }
+            },
+            "altorouter": {
+                "ns": {
+                    "static, first route": 381.305,
+                    "static, last route": 80021.91666666667,
+                    "dynamic, first route": 1951.255,
+                    "dynamic, own first segment": 3943.335,
+                    "dynamic, middle": 39529.583333333336,
+                    "dynamic, three params": 42931.04347826087,
+                    "dynamic, last route": 81286.58333333333,
+                    "catch-all": 79043.41666666667,
+                    "404": 80922.75,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 7421.472222222223,
+                    "235 routes": 29362.651063829788,
+                    "1000 routes": 283612.357
+                },
+                "setup": {
+                    "build_ms": 0.181265,
+                    "load_ms": null
+                }
+            },
+            "aura": {
+                "ns": {
+                    "static, first route": 6543.662068965517,
+                    "static, last route": 757685.8,
+                    "dynamic, first route": 10404.83908045977,
+                    "dynamic, own first segment": 27717.58823529412,
+                    "dynamic, middle": 373687.8,
+                    "dynamic, three params": 378917,
+                    "dynamic, last route": 753070.8,
+                    "catch-all": 738016,
+                    "404": 752518.4,
+                    "405": 751753.6
+                },
+                "mixed": {
+                    "24 routes": 48306.069444444445,
+                    "235 routes": 392373.2695035461
+                },
+                "omitted": {
+                    "1000 routes": "one pass over 3000 requests took 5.4 s"
+                },
+                "setup": {
+                    "build_ms": 0.388497,
+                    "load_ms": null
+                }
+            },
+            "klein": {
+                "ns": {
+                    "static, first route": 247450.8,
+                    "static, last route": 614672.6,
+                    "dynamic, first route": 637443.4,
+                    "dynamic, own first segment": 261803,
+                    "dynamic, middle": 633791.8,
+                    "dynamic, three params": 644012.6,
+                    "dynamic, last route": 616787.8,
+                    "catch-all": 606427.6,
+                    "404": 593752.2,
+                    "405": 248033.8
+                },
+                "mixed": {
+                    "24 routes": 78532.11111111111,
+                    "235 routes": 602662.4056737588
+                },
+                "omitted": {
+                    "1000 routes": "one pass over 3000 requests took 4.4 s"
+                },
+                "setup": {
+                    "build_ms": 0.607661,
+                    "load_ms": null
+                }
+            },
+            "bramus": {
+                "ns": {
+                    "static, first route": 1470.665,
+                    "static, last route": 32242.833333333332,
+                    "dynamic, first route": 2071.02,
+                    "dynamic, own first segment": 3918.535,
+                    "dynamic, middle": 18143.49019607843,
+                    "dynamic, three params": 18998.56862745098,
+                    "dynamic, last route": 32164.366666666665,
+                    "catch-all": 31196.58064516129,
+                    "404": 31500.774193548386,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 4514.444444444444,
+                    "235 routes": 12805.595744680852,
+                    "1000 routes": 81378.50333333333
+                },
+                "setup": {
+                    "build_ms": 0.371937,
+                    "load_ms": null
+                }
+            },
+            "pecee": {
+                "ns": {
+                    "static, first route": 2716.06,
+                    "static, last route": 364951,
+                    "dynamic, first route": 5635.112676056338,
+                    "dynamic, own first segment": 10910.2625,
+                    "dynamic, middle": 177229,
+                    "dynamic, three params": 181044,
+                    "dynamic, last route": 365176.6,
+                    "catch-all": 358203,
+                    "404": 360117.2,
+                    "405": 358159.2
+                },
+                "mixed": {
+                    "24 routes": 29731.166666666668,
+                    "235 routes": 188599.0170212766
+                },
+                "omitted": {
+                    "1000 routes": "it answered GET \/alpha-delta with the handler of r0.2, not r78.0"
+                },
+                "setup": {
+                    "build_ms": 0.53647,
+                    "load_ms": null
+                }
+            }
+        },
+        "opcache + JIT": {
+            "sagitta-compiled": {
+                "ns": {
+                    "static, first route": 20.335,
+                    "static, last route": 17.935,
+                    "dynamic, first route": 192.42105263157896,
+                    "dynamic, own first segment": 240.16666666666666,
+                    "dynamic, middle": 206.22222222222223,
+                    "dynamic, three params": 433.1470588235294,
+                    "dynamic, last route": 275.275,
+                    "catch-all": 315.71794871794873,
+                    "404": 295.5416666666667,
+                    "405": 148.44444444444446
+                },
+                "mixed": {
+                    "24 routes": 283.44444444444446,
+                    "235 routes": 240.57163120567375,
+                    "1000 routes": 495.34633333333335
+                },
+                "setup": {
+                    "build_ms": 6.047374,
+                    "load_ms": 0.000401
+                }
+            },
+            "sagitta-memory": {
+                "ns": {
+                    "static, first route": 61.365,
+                    "static, last route": 57.26,
+                    "dynamic, first route": 369.38,
+                    "dynamic, own first segment": 287.38,
+                    "dynamic, middle": 394.125,
+                    "dynamic, three params": 556.43,
+                    "dynamic, last route": 398.74,
+                    "catch-all": 436.405,
+                    "404": 822.17,
+                    "405": 516.155
+                },
+                "mixed": {
+                    "24 routes": 361.77777777777777,
+                    "235 routes": 299.48936170212767,
+                    "1000 routes": 479.9266666666667
+                },
+                "setup": {
+                    "build_ms": 3.483352,
+                    "load_ms": null
+                }
+            },
+            "fastroute": {
+                "ns": {
+                    "static, first route": 77.79,
+                    "static, last route": 74.69,
+                    "dynamic, first route": 308.3333333333333,
+                    "dynamic, own first segment": 305.915,
+                    "dynamic, middle": 489.355,
+                    "dynamic, three params": 524.27,
+                    "dynamic, last route": 711.265,
+                    "catch-all": 696.985,
+                    "404": 1653.0555555555557,
+                    "405": 1436.078947368421
+                },
+                "mixed": {
+                    "24 routes": 325.7361111111111,
+                    "235 routes": 382.69219858156026,
+                    "1000 routes": 2019.988
+                },
+                "setup": {
+                    "build_ms": 0.592464,
+                    "load_ms": 0.002144
+                }
+            },
+            "fastroute-mark": {
+                "ns": {
+                    "static, first route": 65.97,
+                    "static, last route": 61.265,
+                    "dynamic, first route": 362.6363636363636,
+                    "dynamic, own first segment": 365.325,
+                    "dynamic, middle": 398.735,
+                    "dynamic, three params": 528.925,
+                    "dynamic, last route": 509.19,
+                    "catch-all": 515.905,
+                    "404": 917.15,
+                    "405": 763.0178571428571
+                },
+                "mixed": {
+                    "24 routes": 355.3888888888889,
+                    "235 routes": 320.69219858156026,
+                    "1000 routes": 1070.0056666666667
+                },
+                "setup": {
+                    "build_ms": 0.609938,
+                    "load_ms": 0.002124
+                }
+            },
+            "symfony": {
+                "ns": {
+                    "static, first route": 311.87068965517244,
+                    "static, last route": 344.435,
+                    "dynamic, first route": 804.335,
+                    "dynamic, own first segment": 788.205,
+                    "dynamic, middle": 835.271186440678,
+                    "dynamic, three params": 910.135,
+                    "dynamic, last route": 837.65,
+                    "catch-all": 852.525,
+                    "404": 1130.3902439024391,
+                    "405": 1364.8
+                },
+                "mixed": {
+                    "24 routes": 749.1666666666666,
+                    "235 routes": 879.7517730496454,
+                    "1000 routes": 1443.426
+                },
+                "setup": {
+                    "build_ms": 4.63955,
+                    "load_ms": 0.001222
+                }
+            },
+            "altorouter": {
+                "ns": {
+                    "static, first route": 207.135,
+                    "static, last route": 50809.444444444445,
+                    "dynamic, first route": 1299.0337078651685,
+                    "dynamic, own first segment": 2446.170588235294,
+                    "dynamic, middle": 24829.86842105263,
+                    "dynamic, three params": 27110.694444444445,
+                    "dynamic, last route": 50996.89473684211,
+                    "catch-all": 49894.933333333334,
+                    "404": 51577.26666666667,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 4826.972222222223,
+                    "235 routes": 17931.079432624112,
+                    "1000 routes": 191280.54766666668
+                },
+                "setup": {
+                    "build_ms": 0.227451,
+                    "load_ms": null
+                }
+            },
+            "aura": {
+                "ns": {
+                    "static, first route": 5396.856287425149,
+                    "static, last route": 588520.6,
+                    "dynamic, first route": 8415.979591836734,
+                    "dynamic, own first segment": 21714.29411764706,
+                    "dynamic, middle": 291933.2,
+                    "dynamic, three params": 295099.8,
+                    "dynamic, last route": 589844.2,
+                    "catch-all": 578063.2,
+                    "404": 587281.2,
+                    "405": 586279.4
+                },
+                "mixed": {
+                    "24 routes": 37440.555555555555,
+                    "235 routes": 303361.8553191489
+                },
+                "omitted": {
+                    "1000 routes": "one pass over 3000 requests took 4.2 s"
+                },
+                "setup": {
+                    "build_ms": 0.442869,
+                    "load_ms": null
+                }
+            },
+            "klein": {
+                "ns": {
+                    "static, first route": 111574.4,
+                    "static, last route": 208910,
+                    "dynamic, first route": 228654.4,
+                    "dynamic, own first segment": 124306,
+                    "dynamic, middle": 223367,
+                    "dynamic, three params": 236455,
+                    "dynamic, last route": 210759.6,
+                    "catch-all": 207974.6,
+                    "404": 200226.2,
+                    "405": 110778.8
+                },
+                "mixed": {
+                    "24 routes": 41312.48611111111,
+                    "235 routes": 211753.62978723404,
+                    "1000 routes": 595523.6833333333
+                },
+                "setup": {
+                    "build_ms": 0.486208,
+                    "load_ms": null
+                }
+            },
+            "bramus": {
+                "ns": {
+                    "static, first route": 1032.61,
+                    "static, last route": 24179.82051282051,
+                    "dynamic, first route": 1487.25,
+                    "dynamic, own first segment": 2878.951048951049,
+                    "dynamic, middle": 13613.088235294117,
+                    "dynamic, three params": 14303.92857142857,
+                    "dynamic, last route": 24247.641025641027,
+                    "catch-all": 23639.190476190477,
+                    "404": 24034.473684210527,
+                    "405": null
+                },
+                "mixed": {
+                    "24 routes": 3463.7638888888887,
+                    "235 routes": 9925.920567375886,
+                    "1000 routes": 64977.54866666667
+                },
+                "setup": {
+                    "build_ms": 0.399909,
+                    "load_ms": null
+                }
+            },
+            "pecee": {
+                "ns": {
+                    "static, first route": 1945.85,
+                    "static, last route": 253905.6,
+                    "dynamic, first route": 3899.7611940298507,
+                    "dynamic, own first segment": 7186.088235294118,
+                    "dynamic, middle": 121780.125,
+                    "dynamic, three params": 124997.66666666667,
+                    "dynamic, last route": 254576.8,
+                    "catch-all": 251188.6,
+                    "404": 250763.6,
+                    "405": 249565.4
+                },
+                "mixed": {
+                    "24 routes": 19543.777777777777,
+                    "235 routes": 133280.71063829787
+                },
+                "omitted": {
+                    "1000 routes": "it answered GET \/alpha-delta with the handler of r0.2, not r78.0"
+                },
+                "setup": {
+                    "build_ms": 0.517788,
+                    "load_ms": null
+                }
+            }
+        }
+    }
+}
