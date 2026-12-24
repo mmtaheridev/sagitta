@@ -1,12 +1,15 @@
-# Sagitta
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="art/logo-dark.svg">
+    <img src="art/logo-light.svg" alt="Sagitta" width="240">
+  </picture>
+</h1>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="art/logo-dark.svg">
-  <img src="art/logo-light.svg" alt="Sagitta: your PHP routes, compiled to plain code" width="560">
-</picture>
-
-[![tests](https://github.com/mmtaheridev/sagitta/actions/workflows/tests.yml/badge.svg)](https://github.com/mmtaheridev/sagitta/actions/workflows/tests.yml)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/mmtaheridev/sagitta/actions/workflows/tests.yml"><img src="https://github.com/mmtaheridev/sagitta/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://packagist.org/packages/sagitta/router"><img src="https://img.shields.io/packagist/v/sagitta/router" alt="Latest version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+</p>
 
 A fast HTTP router for PHP 8.5+ with no Composer dependencies. It turns your routes into plain PHP code, so matching a request runs a few string comparisons instead of a list of regular expressions.
 

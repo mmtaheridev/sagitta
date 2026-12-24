@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="548 422 860 860" width="256" height="256" role="img" aria-label="Sagitta">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="675" y1="1235" x2="1370" y2="540">
+      <stop offset="0.022" stop-color="#6167ef"/>
+      <stop offset="0.185" stop-color="#875bee"/>
+      <stop offset="0.314" stop-color="#a158ee"/>
+      <stop offset="0.403" stop-color="#a159f0"/>
+      <stop offset="0.512" stop-color="#c55cd5"/>
+      <stop offset="0.586" stop-color="#e363ba"/>
+      <stop offset="0.727" stop-color="#ef6db0"/>
+      <stop offset="0.856" stop-color="#f8947d"/>
+      <stop offset="0.894" stop-color="#f9a367"/>
+      <stop offset="0.986" stop-color="#f9c044"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#g)" stroke-width="47" d="M1058 500H841.5A174.5 174.5 0 0 0 841.5 849H1080.5A177.25 177.25 0 0 1 1080.5 1203.5H688A45 45 0 0 1 656.2 1126.7L700 1083.5"/>
+  <path fill="none" stroke="url(#g)" stroke-width="47" d="M1114.5 500H1282.5V669.5"/>
+  <path fill="url(#g)" d="M841.5 909H908L716.7 1100H650.3ZM959.7 791.3L1228 523L1283 500L1259 558L1026.3 791.3Z"/>
+  <path fill="#f9aa5a" d="M1289 733C1295 768 1309 780 1338 784C1309 789 1295 801 1289 835C1283 801 1269 789 1240.5 784C1269 780 1283 768 1289 733Z"/>
+</svg>
